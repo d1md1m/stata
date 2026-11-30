@@ -231,7 +231,7 @@
 
   <section class="md-card" id="trend-card">
     <div class="md-ct">Динамика просмотров</div>
-    <div class="md-note" id="trend-note">Накопленные просмотры по еженедельным замерам. Пунктир — история YouTube по месяцам из выгрузки. Данные с еженедельной статистикой по Rutube и VK видео за прошлый период не предоставляются сервисами</div>
+    <div class="md-note" id="trend-note">Накопленные просмотры по еженедельным замерам. Данные с еженедельной статистикой по Rutube и VK видео за прошлый период не предоставляются сервисами</div>
     <div class="md-chart" id="trend" data-source="trend_all period_platform"></div>
   </section>
 
@@ -382,18 +382,10 @@
   dash.calc('trend_all', {
     inputs: ['trend', 'yt_monthly', 'vk_week'],
     title: 'Накопленные просмотры по датам',
-    description: 'Еженедельные замеры по площадкам; для YouTube до первого замера — накопленная сумма месячных просмотров из выгрузки YouTube Studio на конец каждого месяца; для VK — точка на 20.10.2026: первый замер минус просмотры за 21–27.10 из выгрузки VK Видео.',
+    description: 'Еженедельные замеры по площадкам; для VK — точка на 20.10.2026: первый замер минус просмотры за 21–27.10 из выгрузки VK Видео.',
     fn: (trend, yt_monthly, vk_week) => {
-      const first = trend.filter((r) => r.platform === 'YouTube').map((r) => r.snapshot).sort()[0];
-      const months = [...yt_monthly].sort((a, b) => (a.month < b.month ? -1 : a.month > b.month ? 1 : 0));
+      // The monthly YouTube Studio history (yt_monthly) is not drawn, at the owner's request
       const out = [];
-      let total = 0;
-      for (const m of months) {
-        total += Number(m.views) || 0;
-        const [y, mo] = String(m.month).split('-').map(Number);
-        const monthEnd = new Date(Date.UTC(y, mo, 0)).toISOString().slice(0, 10);
-        if (!first || monthEnd < first) out.push({ snapshot: monthEnd, platform: 'YouTube', series: 'YouTube · Studio', views: total, source: 'YouTube Studio' });
-      }
       const vkRows = trend.filter((r) => r.platform === 'VK Видео').sort((a, b) => (a.snapshot < b.snapshot ? -1 : 1));
       if (vkRows.length && vk_week.length) {
         const start = String(vk_week[0].period_start);
